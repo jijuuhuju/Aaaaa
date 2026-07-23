@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>最強のセキュリティシステム</title>
+    <style>
+        body { font-family: sans-serif; background: #eef2f3; text-align: center; padding-top: 50px; overflow: hidden; }
+        .box { background: white; padding: 30px; border-radius: 12px; display: inline-block; box-shadow: 0 10px 25px rgba(0,0,0,0.15); width: 450px; position: relative; z-index: 1; border: 2px solid #333; }
+        .ad { position: absolute; background: #fffb96; border: 3px dashed #ff0055; padding: 15px; width: 220px; box-shadow: 8px 8px 0px #333; z-index: 999; cursor: pointer; text-align: left; border-radius: 4px; }
+        .ad h3 { margin: 0 0 8px 0; color: #ff0055; font-size: 14px; font-weight: bold; line-height: 1.4; }
+        .ad p { margin: 0 0 10px 0; font-size: 11px; color: #444; }
+        .ad button { background: #333; color: white; border: none; font-size: 11px; float: right; padding: 2px 8px; cursor: pointer; font-weight: bold; }
+        .ad button:hover { background: #ff0055; }
+        .hidden { display: none !important; }
+        #timer { color: #ff0055; font-weight: bold; font-size: 24px; background: #333; color: #fff; padding: 2px 10px; border-radius: 4px; }
+        ul { text-align: left; font-size: 12px; color: #444; line-height: 1.6; background: #fafafa; padding: 15px 15px 15px 35px; border-radius: 6px; border: 1px inset #ccc; }
+        input { width: 90%; padding: 10px; font-size: 16px; border: 2px solid #333; border-radius: 4px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- 第1ステージ：無限（偽）広告 -->
+    <div id="stage1" class="box">
+        <h2>⚠️ 重大なお知らせ</h2>
+        <p>画面の準備が完了しました。下のボタンを押して入場してください。</p>
+        <button style="background: #ff0055; color: white; border: none; padding: 10px 20px; font-size: 16px; font-weight: bold; cursor: pointer; border-radius: 4px;" onclick="startAdHell()">入場する</button>
+    </div>
+
+    <!-- 第2ステージ：鬼畜パスワード -->
+    <div id="stage2" class="box hidden">
+        <h2>🔒 セキュリティ認証</h2>
+        <p>安全なパスワードを生成してください。</p>
+        <p style="font-size: 18px;">残り時間: <span id="timer">10</span> 秒</p>
+        <input type="password" id="pw-input" placeholder="ここに入力..." oninput="checkPassword()">
+        <p style="font-size: 12px; color: #666; text-align: left; margin-top: 20px; font-weight: bold;">【必須パスワード条件】</p>
+        <ul>
+            <li>文字数は**150文字以上**にしてください。</li>
+            <li>**円周率を正確に50桁**含めてください。</li>
+            <li>令和的次となる、**未来の元号**を正確に含めてください。</li>
+            <li>**このサイトの解説（設計思想や仕様）**をすべて記述してください。</li>
+        </ul>
+    </div>
+
+    <script>
+        let adCount = 0;
+        let timerInterval;
+        let timeLeft = 10;
+
+        // いただいた天才的なアイデア
+        const evilAds = [
+            { title: "【速報】タンスの角に小指をぶつけた時の痛みを代行！", desc: "月額980円であなたの痛みをルンバが肩代わりします。" },
+            { title: "🎉 おめでとうございます！", desc: "あなたは今、間違いなく生きています！詳細を確認する" },
+            { title: "お腹が空きませんか？", desc: "今すぐこの画面を閉じて、温かいご飯を食べましょう。" },
+            { title: "🔮 来世占いリポート", desc: "あなたの来世は「この世にいる何か」に決定しました！" }
+        ];
+
+        // --- 1. 無限広告フェーズ ---
+        function startAdHell() {
+            setInterval(spawnAd, 400); // 0.4秒ごとに増殖
+        }
+
+        function spawnAd() {
+            adCount++;
+            const ad = document.createElement('div');
+            ad.className = 'ad';
+            ad.style.left = Math.random() * (window.innerWidth - 240) + 'px';
+            ad.style.top = Math.random() * (window.innerHeight - 160) + 'px';
+            
+            const adData = evilAds[Math.floor(Math.random() * evilAds.length)];
+
+            ad.innerHTML = `
+                <h3>${adData.title}</h3>
+                <p>${adData.desc}</p>
+                <button onclick="closeAd(this)">× 閉じる</button>
+            `;
+            document.body.appendChild(ad);
+
+            if (adCount === 16) {
+                alert("広告が多すぎるため、認証画面へ強制移行します。");
+                document.querySelectorAll('.ad').forEach(el => el.remove());
+                document.getElementById('stage1').classList.add('hidden');
+                document.getElementById('stage2').classList.remove('hidden');
+                startTimer();
+            }
+        }
+
+        function closeAd(btn) {
+            btn.parentElement.remove();
+            spawnAd();
+            spawnAd();
+        }
+
+        // --- 2. 鬼畜パスワード＆タイマーフェーズ ---
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("遅い！！！悩んでいる暇はありません！最初からやり直してください！");
+                    location.reload(); 
+                }
+            }, 1000);
+        }
+
+        // 何を入力しても絶対にクリアさせない極悪仕様
+        function checkPassword() {
+            const input = document.getElementById('pw-input').value;
+            // 3文字以上入力されたら問答無用でエラーを出す（150文字に到達させない）
+            if (input.length > 2) {
+                alert("条件「未来の元号」が一致しません。タイムパラドックスを防ぐため最初からやり直してください。");
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
